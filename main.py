@@ -32,6 +32,9 @@ logo_rect = logo_img.get_rect(topleft=(180, 540))     # NEW: logo sits below the
 score = 0     # How many points the player has earned               # NEW
 ppc = 1       # Points Per Click, how much each click is worth      # NEW
 cost = 100    # How much the next upgrade costs                     # NEW
+ground_y = 125
+jump_velocity = 0
+jumping = False
 
 # === MAIN GAME LOOP ===
 # This loop runs over and over until the player closes the window.
@@ -54,7 +57,24 @@ while running:
             if logo_rect.collidepoint(event.pos) and score >= cost:   # NEW
                 score = score - cost         # NEW: pay the cost
                 ppc = ppc + 1                # NEW: each click is now worth one more point
-                cost = cost * 2            # NEW: increase the cost of the next upgrade
+                cost = int(cost * 1.5)       # NEW: increase the cost of the next upgrade
+        if event.type == pygame.KEYDOWN:
+            if event.key == pygame.K_SPACE and not jumping:
+                # Start Pete's jump.
+                jumping = True
+                jump_velocity = -12
+
+    # Update Pete's jump every frame.
+    if jumping:
+        click_rect.y += jump_velocity
+        jump_velocity += 0.6
+
+        # Stop at the ground and return to Pete's starting height.
+        if click_rect.y >= ground_y:
+            click_rect.y = ground_y
+            jump_velocity = 0
+            jumping = False
+
     # --- Draw everything to the screen ---
     # Always fill the background first, otherwise old frames stay visible.
     screen.fill((22, 79, 120))             # White. Colors are (Red, Green, Blue).
@@ -69,9 +89,11 @@ while running:
     screen.blit(font.render(f"Score: {score}", True, (0, 0, 0)), (200, 360))   # CHANGED
     screen.blit(font.render(f"PPC: {ppc}", True, (0, 0, 0)), (200, 410))       # NEW
     screen.blit(font.render(f"Upgrade: {cost}", True, (0, 0, 0)), (200, 460))   # NEW
-    
-    # The Store logo is the upgrade button.
-    screen.blit(logo_img, logo_rect)                                 # NEW
+
+    if score >= cost:                                           # NEW
+        screen.blit(logo_img, logo_rect)                                 # NEW
+
+
     # Tell PyGame to actually show everything we just drew this frame.
     pygame.display.flip()
 
